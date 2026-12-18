@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tempo • Opening trainer</title>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="logo">
+          <svg viewBox="0 0 40 40" width="38" fill="currentColor">
+            <path
+              d="M5 35c2-12 15-10 16-22L10 24l-7-4L15 5l-1-4 8 3c15 2 16 18 14 31H22c-1-8 7-9 6-21C26 26 16 26 16 35Z"
+            />
+            <circle cx="15" cy="12" r="1.6" fill="#151616" /></svg
+          >Tempo
+        </div>
+        <nav></nav>
+        <div id="tools"></div>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div id="board"></div>
+        <div id="controls"></div>
+      </section>
+      <aside>
+        <button id="cover" data-act="Library"></button>
+        <div id="lesson" aria-live="polite"></div>
+      </aside>
+    </main>
+    <dialog><div id="modal"></div></dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
