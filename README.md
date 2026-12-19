@@ -1,5 +1,11 @@
 # Tempo
 
+[**Play Tempo on GitHub Pages**](https://jtang244.github.io/tempo/)
+
+Every push to `main` builds Tempo from source and publishes it automatically. [View deployment status](https://github.com/jtang244/tempo/actions/workflows/pages.yml).
+
+## Offline play
+
 Open **dist/index.html** in Chrome or Edge. Keep using the same file path and browser profile to retain progress. No server, sign-in, or network connection is needed.
 
 ## Training
