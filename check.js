@@ -1,6 +1,8 @@
+import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+mkdirSync(".checks", { recursive: true });
 const browser = await chromium.launch({
   executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
 });

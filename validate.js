@@ -23,3 +23,27 @@ for (const [id, e] of entries.entries()) {
   }
 }
 console.log("All lines passed");
+import { expand } from "./catalog.js";
+import { Chess } from "chess.js";
+const expanded = expand(
+  entries,
+  JSON.parse(readFileSync("openings/branches.json", "utf8")),
+);
+assert.equal(new Set(expanded.map((e) => e.san)).size, expanded.length);
+for (const root of entries) {
+  const game = new Chess();
+  for (const san of root.san.split(" ")) game.move(san);
+  assert.equal(!root.variations.length, game.isCheckmate());
+  for (const v of root.variations) {
+    const branch = new Chess(game.fen());
+    assert.equal(expanded[v.id], v);
+    for (const san of v.tail.split(" "))
+      assert.equal(branch.move(san).san, san);
+  }
+}
+console.log(
+  expanded.length,
+  "unique legal lines across",
+  new Set(entries.map((e) => e.name)).size,
+  "families",
+);

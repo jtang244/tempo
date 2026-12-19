@@ -302,7 +302,47 @@ export function loadLesson(entry, side) {
   const game = new Chess();
   const moves = entry.san.split(" ").map((s) => game.move(s));
   const tips = moves.flatMap((m, i) =>
-    m.color === side ? [explain(m, moves[i - 1])] : [],
+    m.color === side
+      ? [
+          (entry.baseNotes?.side === side &&
+            entry.baseNotes.tips[Math.floor(i / 2)]) ||
+            explain(m, moves[i - 1]),
+        ]
+      : [],
   );
   return { name: entry.name, line: entry.line, side, moves, tips };
+}
+
+export function expand(roots, branches) {
+  const entries = [...roots];
+  for (const root of roots) {
+    root.variations = [];
+    for (const [tail, weak] of branches[root.id] || []) {
+      const id = entries.length;
+      const count = root.count + tail.split(" ").length;
+      const challenge = Boolean(weak);
+      const first = tail.split(" ").slice(0, 3).join(" ");
+      const move =
+        Math.floor(root.count / 2) + 1 + (root.count % 2 ? "..." : ".") + first;
+      const line = root.line + " · " + move;
+      const side = challenge ? (root.count % 2 ? "w" : "b") : root.side;
+      const entry = {
+        id,
+        baseNotes: root.guided,
+        name: root.name,
+        eco: root.eco,
+        side,
+        count,
+        line,
+        tail,
+        root: root.id,
+        challenge,
+        san: root.san + " " + tail,
+        search: root.search + " " + normalize(tail),
+      };
+      entries.push(entry);
+      root.variations.push(entry);
+    }
+  }
+  return entries;
 }

@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "description": "Tempo offline chess opening trainer",
   "scripts": {
-    "test": "node validate.js && npm run build && node layout.js && node check.js && node test.js",
+    "test": "node validate.js && npm run build && node layout.js && node check.js && node variations.test.js && node traps.test.js && node board.test.js && node test.js",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "variations": "node generate.js && node pack.js && node generate.js --deep && node deepen.js && node generate.js --guided && node deepen.js --guided"
   },
   "keywords": [],
   "author": "",
