@@ -1072,3 +1072,114 @@ cg-board piece.dragging {
     order: -2;
   }
 }
+.idea {
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: #24292b;
+  border-radius: 9px;
+  color: #d5d9dc;
+  font-size: 14px;
+  line-height: 1.5;
+  border-left: 3px solid #7a8788;
+}
+.idea:first-child {
+  margin-top: 0;
+}
+.idea b,
+.move-note b {
+  color: var(--green);
+  font-weight: 650;
+  margin-right: 6px;
+}
+.match-top,
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.match-top b {
+  font: 800 20px var(--display);
+}
+.match-top button,
+.more button {
+  color: var(--green);
+  font-size: 14px;
+  padding: 5px 0;
+}
+.more {
+  justify-content: space-evenly;
+}
+footer.finished button {
+  flex: 1;
+  font-size: 14px;
+}
+.move-note {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+#modal:has(.move-note) .title {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  margin-bottom: 0;
+  padding: 8px 0;
+}
+#lesson:has(.idea) {
+  gap: 12px;
+}
+#lesson:has(.idea) .sequence {
+  padding-top: 12px;
+}
+#lesson:has(.idea) .sequence > div {
+  margin-top: 8px;
+}
+@media (min-width: 961px) {
+  aside:has(.idea) #cover {
+    height: 110px;
+    min-height: 96px;
+  }
+  #lesson:has(.idea) {
+    padding-block: 17px;
+  }
+  #lesson:has(.idea) article p {
+    font-size: 14px;
+    line-height: 1.48;
+  }
+}
+@media (max-height: 800px) and (min-width: 961px) {
+  #lesson:has(.idea) {
+    gap: 9px;
+  }
+  .idea {
+    padding: 7px 10px;
+    font-size: 13px;
+    margin: 7px 0;
+  }
+}
+button.reply-note {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-weight: 400;
+}
+button.reply-note:hover:not(:disabled) {
+  background: #30373b;
+}
+.plan b {
+  color: var(--green);
+}
+#lesson:has(.finished) {
+  gap: 8px;
+}
+#lesson:has(.finished) .sequence > div {
+  max-height: 32px;
+}
+#lesson:has(.finished) .more button {
+  padding: 3px;
+  font-size: 13px;
+}
+@media (max-width: 660px) {
+  .more {
+    order: 1;
+  }
+}

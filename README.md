@@ -14,12 +14,18 @@ Open **dist/index.html** in Chrome or Edge. Keep using the same file path and br
 - Select **Variations** beside the move sequence to explore continuations of your opening. Start at the branch point to drill the new moves, or clear the checkbox to play from move one. Return to the original line at the bottom of the picker.
 - In Library, filter by Originals, Engine lines or Challenges. The 3,873 original move orders have 26,158 additional Stockfish practice lines. Challenges put you on the responding side after a move Stockfish rated at least 0.9 pawns below its first choice in a depth-eight search. These estimates can change with deeper analysis. The engine lines are practice material and may differ from established theory.
 - Open **Traps** for 22 tactical examples. Punish starts after the mistake and Avoid lets you play the other side just before it. Use the arrow controls to review the setup. Each exercise teaches one illustrative continuation. Other defenses may work too.
-- Learn shows the plan and move order. Click two squares or drag a piece. To castle, move the king two squares toward the rook.
+- Learn shows what the opponent’s last move accomplished and why you should consider the suggested response. Tap the opponent’s note to compare alternatives, or open **Move guide** for an annotated walkthrough of both sides. Click two squares or drag a piece. To castle, move the king two squares toward the rook.
 - Select **Compare moves** to inspect any legal alternative. Select **Why** to see the opponent’s idea. Previous and Next step through annotations. After a miss, Compare opens with your chosen move selected. Stockfish estimates are from the moving side’s perspective. Short searches can miss tactics and long-term compensation.
 - Practice hides upcoming moves. The hint draws an arrow. The arrow button beside it plays the current move for you.
 - A legal move outside the lesson counts as a miss even if it is strong. Hints and automatic moves count as assistance. Finish a full Practice line from move one without any of these to earn a trophy. Branch drills count toward your streak.
 - Use the arrow keys or the buttons under the board to review earlier positions. Return to the latest position to resume.
 - Progress counts completed lines. A day counts toward your streak when you finish at least one line. Reloading restarts the current line.
+
+## After a lesson
+
+- **Play on** keeps your color and the exact position. Stockfish takes the other side and moves automatically. Any legal move is allowed. Select **Suggest a move** for a hint with an explanation, or use the undo button to retry your turn. End game returns to the completed lesson. These games run locally and last until you leave or reload the page.
+- **Continue this line** starts a guided continuation at the branch point when one is available. **Next lesson** starts a different line. When the position is already checkmate, you can move straight to another exercise.
+- The 12 core openings include written notes for both sides and a plan for the middlegame. Other positions use shared opening notes and explanations derived from the position and upcoming moves. These describe likely ideas and tactical consequences. They cannot determine a player’s intent or guarantee a move is best.
 
 ## Interactive board
 

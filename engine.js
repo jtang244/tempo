@@ -126,3 +126,38 @@ export function compare(base, alternative, output) {
     fail();
   }
 }
+
+// A separate search keeps move comparisons independent of a live game.
+export function findMove(fen, signal) {
+  return new Promise((resolve, reject) => {
+    url ??= URL.createObjectURL(
+      new Blob([engine], { type: "text/javascript" }),
+    );
+    const bot = new Worker(url);
+    const stop = () => finish(null);
+    const timeout = setTimeout(() => finish(null), 8000);
+    function finish(move) {
+      clearTimeout(timeout);
+      signal.removeEventListener("abort", stop);
+      bot.terminate();
+      if (move) resolve(move);
+      else reject(new Error("Search stopped"));
+    }
+    signal.addEventListener("abort", stop, { once: true });
+    bot.onerror = stop;
+    bot.onmessage = ({ data }) => {
+      if (!data.startsWith("bestmove ")) return;
+      try {
+        finish(new Chess(fen).move(data.split(" ")[1]));
+      } catch {
+        stop();
+      }
+    };
+    for (const cmd of [
+      "uci",
+      "position fen " + fen,
+      "go depth 12 movetime 700",
+    ])
+      bot.postMessage(cmd);
+  });
+}

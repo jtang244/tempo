@@ -13,7 +13,23 @@ for (const [width, height] of [
   [960, 760],
 ]) {
   await p.setViewportSize({ width, height });
-  await p.waitForTimeout(350);
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForFunction(
+    () => {
+      const gap =
+        document.querySelector("#board").clientWidth -
+        document.querySelector("cg-board").clientWidth;
+      return gap >= 0 && gap < 8;
+    },
+    null,
+    { timeout: 5000 },
+  );
+  await p.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))),
+      ),
+  );
   console.log(
     width,
     await p.evaluate(() =>
@@ -29,4 +45,3 @@ for (const [width, height] of [
     throw Error("Horizontal overflow at " + width);
 }
 await browser.close();
-

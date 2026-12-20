@@ -14,7 +14,8 @@ import {
   explain,
   tradeoff,
 } from "./catalog.js";
-import { compare } from "./engine.js";
+import { annotate, purpose, takeaway } from "./coach.js";
+import { compare, findMove } from "./engine.js";
 import branches from "./openings/branches.json";
 const roots = catalog(
   Object.values(
@@ -26,6 +27,7 @@ const roots = catalog(
   ),
 );
 const entries = expand(roots, branches);
+const guidedCount = roots.filter((e) => e.guided).length;
 import { traps, trapEntries } from "./traps.js";
 let defense = false,
   trapQuery = "";
@@ -222,10 +224,7 @@ function coaching(index, alternative) {
   const moves = new Chess(m.before)
     .moves({ verbose: true })
     .filter((x) => x.san !== m.san);
-  const text =
-    m.color === lesson.side
-      ? lesson.tips[Math.floor(index / 2)]
-      : explain(m, lesson.moves[index - 1]);
+  const text = lesson.notes[index];
   const title = (m.color === "w" ? "White" : "Black") + " · " + m.san;
   $("#modal").innerHTML =
     '<div class="title"><h2>' +
@@ -436,11 +435,208 @@ const board = Chessground($("#board"), {
   movable: { free: false, rookCastle: false, events: { after: attempt } },
 });
 const effects = boardEffects($("#board"), board);
+function nextLesson() {
+  const current = resolve(data.id);
+  if (current.trap)
+    return trapEntries[(Number(data.id.slice(4)) + 2) % trapEntries.length];
+  if (current.guided) return roots[(current.id + 1) % guidedCount];
+  if (current.tail) {
+    const group = roots[current.root].variations;
+    const candidate = group[group.indexOf(current) + 1];
+    if (candidate) return candidate;
+  }
+  const index = current.root ?? current.id;
+  return roots[index + 1] ?? roots[0];
+}
+function continueWith(entry, jump = false) {
+  data.id = entry.id;
+  if (jump) data.id = identifier(entry, lesson.side);
+  data.jump = jump;
+  if (entry.trap) defense = entry.defend;
+  save();
+  reset();
+}
+function cancelSearch() {
+  exploring?.request?.abort();
+  if (exploring) exploring.request = null;
+}
+function leaveBoard() {
+  cancelSearch();
+  exploring = null;
+}
+function startMatch() {
+  const last = lesson.moves.at(-1);
+  if (new Chess(last.after).isGameOver()) return;
+  exploring = new Exploration(last.after);
+  // Retain the opening history for repetition draws.
+  exploring.game = new Chess();
+  for (const move of lesson.moves) exploring.game.move(move.san);
+  exploring.opponent = true;
+  exploring.first = last;
+  exploring.human = lesson.side;
+  playTurn();
+}
+function playTurn() {
+  const session = exploring;
+  session.suggestion = null;
+  session.failed = false;
+  cancelSearch();
+  if (!session.game.isGameOver() && session.game.turn() !== session.human) {
+    searchMove(session, false);
+  } else render();
+}
+async function searchMove(session, advice) {
+  cancelSearch();
+  session.failed = false;
+  const token = new AbortController();
+  session.request = token;
+  render();
+  try {
+    const move = await findMove(session.game.fen(), token.signal);
+    if (token.signal.aborted || exploring !== session) return;
+    if (advice) session.suggestion = move;
+    else {
+      session.play(move.san);
+      tick(360);
+    }
+  } catch {
+    if (token.signal.aborted || exploring !== session) return;
+    session.failed = true;
+  }
+  session.request = null;
+  render();
+}
+function comment(move, text) {
+  return (
+    '<div class="idea"><b>' +
+    (move.color === "w" ? "White" : "Black") +
+    " · " +
+    move.san +
+    "</b> " +
+    text +
+    "</div>"
+  );
+}
+function matchPanel() {
+  const s = exploring;
+  const { game, index, line, human, request, suggestion, failed } = s;
+  const over = game.isGameOver(),
+    mine = game.turn() === human;
+  const last = s.last || s.first;
+  const hintText = suggestion ? purpose(suggestion, last) : "";
+  const title = over
+    ? game.isCheckmate()
+      ? mine
+        ? "Checkmate · Stockfish wins"
+        : "Checkmate · You win"
+      : s.status
+    : failed
+      ? "Search interrupted"
+      : request
+        ? mine
+          ? "Finding a move…"
+          : "Stockfish is thinking…"
+        : suggestion
+          ? "Try " + suggestion.san
+          : game.inCheck()
+            ? "You’re in check"
+            : mine
+              ? "Your move"
+              : "Stockfish to move";
+  const history = line
+    .map(
+      (m, i) =>
+        '<button data-act="jump' +
+        (i + 1) +
+        '" class="' +
+        (i === index - 1 ? "on" : "") +
+        '">' +
+        m.before.split(" ")[5] +
+        (m.color === "w" ? ". " : "… ") +
+        m.san +
+        "</button>",
+    )
+    .join("");
+  const start = Math.max(0, index - 2);
+  const notes = index
+    ? line
+        .slice(start, index)
+        .map((m, i) => comment(m, purpose(m, line[start + i - 1] || s.first)))
+        .join("")
+    : comment(last, lesson.notes.at(-1));
+  const actions = over
+    ? btn("NextLesson", "ArrowRight", "Next lesson")
+    : failed || (!mine && !request && index === line.length)
+      ? btn("RetryBot", "RotateCcw", "Retry search")
+      : !mine && index < line.length
+        ? btn("Forward", "ArrowRight", "Replay reply")
+        : btn(
+            "Suggest",
+            "Lightbulb",
+            suggestion ? "Hide hint" : "Suggest a move",
+            "Coach hint",
+            !!request || !mine,
+          );
+  $("#lesson").innerHTML =
+    '<div class="match-top"><b>Play on</b>' +
+    btn("Resume", "X", "End game") +
+    '</div><div class="status"><b>You play ' +
+    color(human) +
+    "</b><span>vs Stockfish</span></div><article><h1>" +
+    title +
+    "</h1>" +
+    (suggestion ? "<p>" + hintText + "</p>" : "") +
+    notes +
+    '</article><div class="sequence"><h3>' +
+    icon("ListOrdered") +
+    'Game moves</h3><div class="free-line">' +
+    (history || "<small>Continuing from the final position</small>") +
+    "</div></div><footer>" +
+    actions +
+    btn(
+      "UndoTurn",
+      "RotateCcw",
+      "",
+      "Undo your last move",
+      !line.slice(0, index).some((m) => m.color === human),
+    ) +
+    "</footer>";
+  const selected = $(".free-line .on");
+  if (selected) selected.parentElement.scrollTop = selected.offsetTop - 25;
+  paint();
+}
+function lessonNotes() {
+  const items = lesson.moves
+    .map((m, i) => {
+      if (mode === "Practice" && i >= ply) return "";
+      return (
+        '<div class="move-note"><b>' +
+        m.before.split(" ")[5] +
+        (m.color === "w" ? ". White" : "… Black") +
+        " · " +
+        m.san +
+        "</b><p>" +
+        lesson.notes[i] +
+        "</p></div>"
+      );
+    })
+    .join("");
+  $("#modal").innerHTML =
+    '<div class="title"><h2>Move guide</h2>' +
+    btn("Close", "X") +
+    "</div>" +
+    items;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  paint();
+}
+
 function explorePanel(attacked) {
+  if (exploring.opponent) return matchPanel();
   const { game, index, line, last, status } = exploring;
   const turn = game.turn() === "w" ? "White" : "Black";
   const desc = last
-    ? explain(last, line[index - 2])
+    ? purpose(last, line[index - 2])
     : "Play either side, then use the arrows below the board to undo or replay moves. Your lesson stays where you left it.";
   const moves = line
     .map(
@@ -549,13 +745,17 @@ function freeMove(from, to, promotion) {
   }
   exploring.play({ from, to, promotion });
   tick();
+  if (exploring.opponent) return playTurn();
   render();
 }
 
 function reset() {
-  exploring = null;
+  leaveBoard();
   clearTimeout(timer);
-  lesson = loadLesson(resolve(data.id), sideFor(data.id));
+  lesson = annotate(
+    loadLesson(resolve(data.id), sideFor(data.id)),
+    resolve(data.id),
+  );
   orientation = color(lesson.side);
   const entry = resolve(data.id);
   const start = entry.trap
@@ -618,7 +818,11 @@ function render() {
     m = moves[view],
     game = exploring?.game ?? new Chess(prev?.after || moves[0].before);
   const lastMove = exploring?.last ?? prev;
-  const interactive = exploring ? !game.isGameOver() : active;
+  const interactive = exploring
+    ? !game.isGameOver() &&
+      (!exploring.opponent ||
+        (!exploring.request && game.turn() === lesson.side))
+    : active;
   const dests = new Map();
   if (interactive)
     for (const { from, to } of game.moves({ verbose: true })) {
@@ -637,7 +841,17 @@ function render() {
   });
 
   board.setAutoShapes(
-    active && hint ? [{ orig: m.from, dest: m.to, brush: "guide" }] : [],
+    exploring?.suggestion
+      ? [
+          {
+            orig: exploring.suggestion.from,
+            dest: exploring.suggestion.to,
+            brush: "guide",
+          },
+        ]
+      : active && hint
+        ? [{ orig: m.from, dest: m.to, brush: "guide" }]
+        : [],
   );
   const attacked = effects.update(
     game,
@@ -759,7 +973,7 @@ function render() {
             " · " +
             (prev.color === side
               ? tips[Math.floor((view - 1) / 2)]
-              : explain(prev, moves[view - 2]))
+              : lesson.notes[view - 1])
           : "The starting position. Step forward to review each move."
         : done
           ? tips.length -
@@ -772,7 +986,7 @@ function render() {
               ? "Try it from memory in Practice."
               : "Repeat the line to build recall.")
           : busy
-            ? "Waiting for your opponent’s reply…"
+            ? lesson.notes[view - 1]
             : error
               ? ((learn || hint ? tradeoff(attempted, m) : "") ||
                   explain(attempted, prev)) +
@@ -796,17 +1010,22 @@ function render() {
       " → " +
       m.to +
       "</span>";
+
+  const canPlay = !game.isGameOver();
+  const next = done ? nextLesson() : null;
+  const branch = currentEntry.variations?.find((v) => !v.challenge);
   let actions = review
     ? btn("Latest", "Play", "Return to training")
     : done
-      ? btn(
-          learn ? "Practice" : "Reset",
-          learn ? "Target" : "RotateCcw",
-          learn ? "Start practice" : "Practice again",
-        ) +
-        (currentEntry.trap
-          ? btn("Traps", "Zap", "", "Choose trap")
-          : btn("Library", "LibraryBig", "", "Choose opening"))
+      ? (canPlay
+          ? btn("PlayOn", "Play", "Play on", "Continue against Stockfish")
+          : "") +
+        btn(
+          "NextLesson",
+          "ArrowRight",
+          currentEntry.trap ? "Next trap" : "Next lesson",
+          "Next · " + next.name + " · " + next.line,
+        )
       : btn(
           "Hint",
           hint ? "Eye" : "Lightbulb",
@@ -888,12 +1107,64 @@ function render() {
     actions +
     "</footer>";
 
+  if (!review && done) {
+    $("footer").classList.add("finished");
+    $("article").insertAdjacentHTML(
+      "beforeend",
+      comment(prev, lesson.notes[view - 1]),
+    );
+    $("article p").textContent = currentEntry.trap
+      ? desc
+      : tips.length -
+        skipped -
+        assisted.size +
+        " of " +
+        (tips.length - skipped) +
+        " moves unassisted.";
+    if (!canPlay)
+      $(".status>div").textContent = game.isCheckmate() ? "Checkmate" : "Draw";
+    $("footer").insertAdjacentHTML(
+      "afterend",
+      '<div class="more">' +
+        (branch
+          ? '<button data-act="Extend">Continue this line</button>'
+          : "") +
+        '<button data-act="' +
+        (learn ? "Practice" : "Reset") +
+        '">' +
+        (learn ? "Start practice" : "Repeat line") +
+        "</button></div>",
+    );
+  } else if (active && prev && !error && (learn || hint)) {
+    $("article").insertAdjacentHTML(
+      "afterbegin",
+      comment(prev, lesson.notes[view - 1]),
+    );
+  }
+  if (!review && done) {
+    const plan = takeaway(currentEntry, side);
+    if (plan)
+      $("article").insertAdjacentHTML(
+        "beforeend",
+        '<p class="plan"><b>What next?</b> ' + plan + "</p>",
+      );
+  }
+  if (active && learn && prev && !error) {
+    const note = $("article .idea");
+    note.outerHTML =
+      '<button class="idea reply-note" data-act="Reply" title="Compare replies">' +
+      note.innerHTML +
+      "</button>";
+  }
   const seq = $(".sequence>div");
   const current =
     seq.querySelector(".inspecting") ||
     seq.querySelector(".now") ||
     seq.lastElementChild;
-  seq.scrollTop = current.offsetTop - 36;
+  seq.scrollTop = Math.max(
+    0,
+    current.offsetTop + current.offsetHeight - seq.clientHeight,
+  );
   const explainAt = review || done || busy ? view - 1 : ply;
   const canAsk =
     explainAt >= 0 && (learn || review || done || busy || error || hint);
@@ -909,9 +1180,10 @@ function render() {
               : "Compare moves") +
           "</button>"
         : "") +
-      (active && prev
+      (active && prev && (!learn || error)
         ? '<button data-act="Reply">Why ' + prev.san + "?</button>"
         : "") +
+      (learn || done ? '<button data-act="Notes">Move guide</button>' : "") +
       "</div>",
   );
   paint();
@@ -1022,6 +1294,48 @@ function modal(page) {
   }
 }
 function action(a) {
+  if (a === "Notes") return lessonNotes();
+  if (a === "PlayOn") return startMatch();
+  if (a === "NextLesson") return continueWith(nextLesson());
+  if (a === "Extend")
+    return continueWith(
+      resolve(data.id).variations.find((e) => !e.challenge),
+      true,
+    );
+  if (exploring?.opponent) {
+    const s = exploring;
+    if (a === "Suggest") {
+      if (s.suggestion) {
+        s.suggestion = null;
+        render();
+        return;
+      }
+      return searchMove(s, true);
+    }
+    if (a === "RetryBot") return searchMove(s, s.game.turn() === s.human);
+    if (a === "UndoTurn") {
+      const last = s.line
+        .slice(0, s.index)
+        .findLastIndex((m) => m.color === s.human);
+      if (last >= 0) {
+        s.go(last);
+        playTurn();
+      }
+      return;
+    }
+    if (a === "Reset") {
+      leaveBoard();
+      return startMatch();
+    }
+    if (
+      ["Back", "Forward", "Start", "Latest"].includes(a) ||
+      a.startsWith("jump")
+    ) {
+      cancelSearch();
+      s.failed = false;
+      s.suggestion = null;
+    }
+  }
   if (a === "Explore") {
     if (!busy && !exploring) {
       exploring = new Exploration(
@@ -1066,11 +1380,11 @@ function action(a) {
   }
   if (exploring) {
     if (a === "Resume" || a === "Train" || a === mode) {
-      exploring = null;
+      leaveBoard();
       render();
       return;
     }
-    if (a === "Learn" || a === "Practice") exploring = null;
+    if (a === "Learn" || a === "Practice") leaveBoard();
     else if (a === "Reset") {
       exploring.go(0);
       exploring.line = [];
