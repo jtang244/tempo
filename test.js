@@ -1,14 +1,11 @@
-import { chromium } from "playwright";
-import { pathToFileURL } from "node:url";
+import { launchBrowser, openTrainer } from "./browser-test.js";
 import lessons from "./lessons.js";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({
-  executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
-});
+const browser = await launchBrowser();
 try {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   p.on("pageerror", console.error);
-  await p.goto(pathToFileURL("dist/index.html").href);
+  await openTrainer(p);
   await p.waitForTimeout(450);
 
   const click = (a) =>

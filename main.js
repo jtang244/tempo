@@ -27,6 +27,8 @@ const roots = catalog(
   ),
 );
 const entries = expand(roots, branches);
+import { buildStudies } from "./studies.js";
+const studies = buildStudies(roots, entries.length);
 const guidedCount = roots.filter((e) => e.guided).length;
 import { traps, trapEntries } from "./traps.js";
 let defense = false,
@@ -147,7 +149,9 @@ const identifier = (entry, side) =>
 const resolve = (id) =>
   String(id).startsWith("trap")
     ? trapEntries[Number(id.slice(4))]
-    : entries[parseInt(id)] || entries[0];
+    : entries[parseInt(id)] ||
+      studies[Number(id) - entries.length] ||
+      entries[0];
 const sideFor = (id) => String(id).split("-")[1] || resolve(id).side;
 function showResults() {
   const words = normalize(query).trim().split(/\s+/);
@@ -758,11 +762,12 @@ function reset() {
   );
   orientation = color(lesson.side);
   const entry = resolve(data.id);
-  const start = entry.trap
-    ? entry.start
-    : data.jump && entry.tail
-      ? roots[entry.root].count
-      : 0;
+  const start =
+    entry.trap || entry.study
+      ? entry.start
+      : data.jump && entry.tail
+        ? roots[entry.root].count
+        : 0;
   if (entry.trap)
     lesson.tips[Math.floor(start / 2)] = entry.defend ? entry.avoid : entry.why;
   ply = view = start + (lesson.moves[start].color === lesson.side ? 0 : 1);
@@ -781,7 +786,9 @@ function advance() {
     if (!data.days.includes(today)) data.days.push(today);
     data.runs.push({
       id: data.id,
-      drill: data.jump && Boolean(resolve(data.id).tail),
+      drill: Boolean(
+        resolve(data.id).study || (data.jump && resolve(data.id).tail),
+      ),
       mode,
       help: assisted.size,
       date: today,
@@ -1052,6 +1059,8 @@ function render() {
   const options = currentEntry.trap
     ? []
     : entries[currentEntry.root ?? currentEntry.id].variations;
+  const rootId = currentEntry.root ?? currentEntry.id;
+  const study = studies[rootId * 2];
   const variationLink = currentEntry.trap
     ? '<button data-act="SwapTrap">' +
       (currentEntry.defend ? "Punish instead" : "How to avoid") +
@@ -1069,7 +1078,11 @@ function render() {
       : currentEntry.trap && !review
         ? "Step " + (step - skipped) + " of " + (tips.length - skipped)
         : "Move " + step + " <span>of " + tips.length + "</span>") +
-    '</b><div><i class="dot ' +
+    "</b>" +
+    (study
+      ? '<button class="study-link" data-act="Plan">Plan & pitfalls</button>'
+      : "") +
+    '<div><i class="dot ' +
     color(game.turn()) +
     '"></i>' +
     (game.turn() === "w" ? "White" : "Black") +
@@ -1090,6 +1103,15 @@ function render() {
     '">' +
     heading +
     "</h1><p>" +
+    (learn &&
+    active &&
+    !error &&
+    !review &&
+    currentEntry.guided &&
+    step === 1 &&
+    side === study?.side
+      ? '<b class="goal">Goal</b> ' + study.goal + "<br>"
+      : "") +
     desc +
     '</p></article><div class="sequence"><h3>' +
     icon("ListOrdered") +
@@ -1142,7 +1164,7 @@ function render() {
     );
   }
   if (!review && done) {
-    const plan = takeaway(currentEntry, side);
+    const plan = currentEntry.plan ?? takeaway(currentEntry, side);
     if (plan)
       $("article").insertAdjacentHTML(
         "beforeend",
@@ -1293,7 +1315,54 @@ function modal(page) {
     dialog.scrollTop = 0;
   }
 }
+function studyGuide() {
+  const entry = resolve(data.id);
+  const root = entry.root ?? entry.id;
+  const pair = studies.slice(root * 2, root * 2 + 2);
+  $("#modal").innerHTML =
+    '<div class="title"><h2>Plan & pitfalls</h2>' +
+    btn("Close", "X") +
+    "</div>" +
+    "<h3>" +
+    entry.name +
+    " · " +
+    color(pair[0].side) +
+    "</h3><p>" +
+    pair[0].goal +
+    "</p>" +
+    pair
+      .map((e, i) => {
+        const moves = loadLesson(e, e.side).moves;
+        const example = moves
+          .map(
+            (m, j) =>
+              (m.color === "w" ? j / 2 + 1 + ". " : "") +
+              (j >= e.start ? "<b>" + m.san + "</b>" : m.san),
+          )
+          .join(" ");
+        return (
+          '<div class="move-note"><h3>' +
+          (i ? "Off theory" : "Deeper line") +
+          "</h3><p>" +
+          e.plan +
+          '</p><p class="example">' +
+          example +
+          '</p><button class="drill" data-act="open' +
+          e.id +
+          '">' +
+          (i ? "Practice the response" : "Play the continuation") +
+          icon("ChevronRight") +
+          "</button></div>"
+        );
+      })
+      .join("");
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  paint();
+}
+
 function action(a) {
+  if (a === "Plan") return studyGuide();
   if (a === "Notes") return lessonNotes();
   if (a === "PlayOn") return startMatch();
   if (a === "NextLesson") return continueWith(nextLesson());

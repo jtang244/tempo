@@ -1,11 +1,11 @@
-import { chromium } from "playwright";
-import { pathToFileURL } from "node:url";
-const browser = await chromium.launch({
-  executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
-});
+import { launchBrowser, openTrainer } from "./browser-test.js";
+const browser = await launchBrowser();
 const p = await browser.newPage();
-await p.goto(pathToFileURL("dist/index.html").href);
+await openTrainer(p);
 for (const [width, height] of [
+  [320, 568],
+  [360, 740],
+  [844, 390],
   [390, 844],
   [1280, 720],
   [1024, 850],

@@ -10,6 +10,7 @@ Open **dist/index.html** in Chrome or Edge. Keep using the same file path and br
 
 ## Training
 
+- In any of the 12 guided lessons, tap **Plan & pitfalls** to see the opening goal and play a deeper continuation or an off-theory response. The bold moves are illustrative continuations. Some deviations concede only time or space.
 - Search Library by opening name, move or ECO code. All shows each distinct move order once with a suggested side. Choose White or Black to train that side. The 20 lines ending after White’s first move are available only as White.
 - Select **Variations** beside the move sequence to explore continuations of your opening. Start at the branch point to drill the new moves, or clear the checkbox to play from move one. Return to the original line at the bottom of the picker.
 - In Library, filter by Originals, Engine lines or Challenges. The 3,873 original move orders have 26,158 additional Stockfish practice lines. Challenges put you on the responding side after a move Stockfish rated at least 0.9 pawns below its first choice in a depth-eight search. These estimates can change with deeper analysis. The engine lines are practice material and may differ from established theory.
@@ -36,7 +37,7 @@ Open **dist/index.html** in Chrome or Edge. Keep using the same file path and br
 
 ## Development
 
-The root index.html is the Vite source. Run npm ci and npm run dev for local development. Run npm run build to regenerate the standalone file. Run npm test to validate all 30,031 distinct move orders, build, check viewport sizes, test engine comparisons, and play through the original 12 lessons in Chrome using Playwright. The tests use the standard Windows Chrome path.
+The root index.html is the Vite source. Run npm ci and npm run dev for local development. Run npm run build to regenerate the standalone file. Run npm test to validate all 30,031 distinct move orders, build, check viewport sizes, test engine comparisons, and play through the original 12 lessons in Chrome using Playwright. Tests use the standard Windows Chrome path or Playwright Chromium on other platforms. Set CHROME_PATH to use a specific browser executable.
 
 The 12 guided lines in lessons.js have authored learner notes. catalog.js merges these with the local openings tables. Other explanations are generated from board features, including attacks, defenses, open lines and center control. Keep the entry order stable to preserve saved progress IDs.
 

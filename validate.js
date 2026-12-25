@@ -47,3 +47,11 @@ console.log(
   new Set(entries.map((e) => e.name)).size,
   "families",
 );
+
+import { buildStudies } from "./studies.js";
+for (const entry of buildStudies(entries, entries.length)) {
+  const { moves } = loadLesson(entry, entry.side);
+  assert.notEqual(moves[entry.start].color, entry.side);
+  assert.equal(moves.at(-1).color, entry.side);
+  assert.equal(moves.map((m) => m.san).join(" "), entry.san);
+}

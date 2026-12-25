@@ -1183,3 +1183,114 @@ button.reply-note:hover:not(:disabled) {
     order: 1;
   }
 }
+.study-link,
+.goal,
+.example b {
+  color: var(--green);
+}
+.study-link {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 0 4px;
+}
+.example {
+  margin: 10px 0;
+  line-height: 1.7;
+}
+.drill {
+  background: var(--green);
+  color: #142019;
+  min-height: 44px;
+  width: 100%;
+}
+@media (max-width: 660px) {
+  .bar {
+    height: 52px;
+  }
+  main {
+    width: 96%;
+    margin: 6px auto calc(16px + env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+  #controls {
+    margin-top: 2px;
+    height: 44px;
+  }
+  #controls button,
+  nav button,
+  #tools button {
+    min-height: 42px;
+    min-width: 36px;
+  }
+  #cover {
+    height: 60px;
+    gap: 2px;
+    padding-inline: 4%;
+  }
+  #cover.long {
+    height: 82px;
+  }
+  #lesson,
+  #lesson:has(.idea) {
+    padding: 9px 4%;
+    gap: 8px;
+  }
+  .tabs button,
+  .more button,
+  #coach button {
+    min-height: 40px;
+  }
+  .status {
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .study-link {
+    min-height: 40px;
+  }
+  #coach {
+    flex-wrap: wrap;
+  }
+  dialog #search,
+  dialog #trapsearch,
+  dialog .searchrow select {
+    font-size: 16px;
+  }
+  dialog {
+    overscroll-behavior: contain;
+  }
+  #modal:has(.example) .title {
+    z-index: 1;
+  }
+}
+@media (max-width: 960px) and (orientation: landscape) and (max-height: 540px) and (min-width: 600px) {
+  main {
+    grid-template-columns: minmax(260px, min(45vw, calc(100svh - 60px))) minmax(
+        0,
+        1fr
+      );
+    width: 96%;
+    gap: 12px;
+  }
+  section {
+    position: sticky;
+    top: 6px;
+    align-self: start;
+  }
+}
+.drill:hover:not(:disabled) {
+  background: #caf59b;
+  color: #142019;
+}
+@media (max-width: 660px) and (max-height: 690px) and (orientation: portrait) {
+  #lesson .modes {
+    order: 0;
+  }
+  #lesson .status,
+  #lesson .track,
+  #lesson article {
+    order: -1;
+  }
+  #lesson .status {
+    margin-top: 0;
+  }
+}

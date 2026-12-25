@@ -1,17 +1,14 @@
 import { mkdirSync } from "node:fs";
-import { chromium } from "playwright";
-import { pathToFileURL } from "node:url";
+import { launchBrowser, openTrainer } from "./browser-test.js";
 import assert from "node:assert/strict";
 mkdirSync(".checks", { recursive: true });
-const browser = await chromium.launch({
-  executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
-});
+const browser = await launchBrowser();
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(5000);
-  await p.goto(pathToFileURL("dist/index.html").href);
+  await openTrainer(p);
   const click = (a) =>
     p
       .locator('[data-act="' + a + '"]')

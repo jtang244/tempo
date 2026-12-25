@@ -300,7 +300,9 @@ export function purpose(m, prev, follow) {
 }
 
 export function annotate(lesson, entry) {
+  // Explain the decision at the branch point while the position is on screen.
   const notes = lesson.moves.map((m, i) => {
+    if (entry.study && i === entry.start) return entry.plan;
     if (entry.trap && i === entry.start)
       return entry.defend ? entry.avoid : entry.why;
     if (entry.trap && !entry.defend && i === entry.start - 1)
