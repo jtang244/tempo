@@ -1,10 +1,10 @@
 :root {
   color-scheme: dark;
-  --bg: #111315;
-  --panel: #1c1f21;
-  --line: #323539;
-  --muted: #a9afb5;
-  --green: #b5ee78;
+  --bg: #142422;
+  --panel: #203430;
+  --line: #40544c;
+  --muted: #b2c4bc;
+  --green: #f6c873;
   --display: "Manrope Variable", sans-serif;
   font:
     15px "Inter Variable",
@@ -152,16 +152,16 @@ section {
   width: 100%;
   aspect-ratio: 1;
   position: relative;
-  --light: #ecedd4;
-  --dark: #82a36b;
+  --light: #fff0cd;
+  --dark: #678d7a;
 }
 #board[data-theme="1"] {
-  --light: #dee9ec;
-  --dark: #7394ac;
+  --light: #e5f1fa;
+  --dark: #6187a1;
 }
 #board[data-theme="2"] {
-  --light: #f6dfb9;
-  --dark: #b8825f;
+  --light: #f6dfbe;
+  --dark: #ac7455;
 }
 cg-board {
   background: conic-gradient(
@@ -397,9 +397,9 @@ h3 {
   padding: 0 2px;
 }
 .sequence .now {
-  background: #b5ee781c;
+  background: #f6c8731c;
   color: var(--green);
-  box-shadow: inset 0 0 0 1px #b5ee7888;
+  box-shadow: inset 0 0 0 1px #f6c87388;
 }
 .sequence .past {
   color: white;
@@ -418,7 +418,7 @@ footer button:first-child {
   flex: 1;
 }
 footer button:first-child:hover:not(:disabled) {
-  background: #c7fe8d;
+  background: #ffe1a6;
   color: #111;
 }
 footer button + button {
@@ -967,7 +967,7 @@ cg-board piece.dragging {
 }
 .sequence .inspecting,
 .free-line .on {
-  background: #b5ee78;
+  background: #f6c873;
   color: #132210;
 }
 .sequence > div.free-line {
@@ -1293,4 +1293,41 @@ button.reply-note:hover:not(:disabled) {
   #lesson .status {
     margin-top: 0;
   }
+}
+
+/* Club table. Keep board geometry intact for Chessground hit targets. */
+:root{--focus:#ffdc95}
+body{min-height:100svh;background:radial-gradient(ellipse at 26% 35%,#24433b,transparent 65%),var(--bg);display:flow-root}
+header{background:#0e1d1c;border-color:#385049}
+.logo{font-family:Georgia,serif;letter-spacing:-1px}
+@media(min-width:961px){.logo{font-size:29px}}
+nav button:first-child{background:#ffffff06}
+nav button:first-child:after{height:3px}
+#board{border-radius:5px;box-shadow:0 0 0 2px #493024,0 0 0 3px #d1a569,0 0 0 8px #704732,0 0 0 10px #452f22,0 16px 26px #09181480}
+cg-board{border-radius:4px}
+#controls{margin-top:20px}
+#controls>div{background:#112421;border:1px solid #435b50;border-radius:8px}
+aside,dialog{background:var(--panel);border:1px solid #526058;border-radius:14px}
+#cover{border-bottom:2px solid #d1a569;background-image:linear-gradient(90deg,#0c211e,#0c211ec9 36%,transparent 88%),url("./hills.svg")}
+#cover strong{font-family:Georgia,serif;letter-spacing:-.03em;color:#fff6de}
+#cover span{color:#ffdfab;font-weight:500}
+#lesson .tabs,.tabs{background:#10231f;border-radius:9px}
+.tabs .on,.tabs .on:hover:not(:disabled){background:#395047;color:#ffdd9c}
+.track i{background:#476259;border-radius:2px}
+.track .filled{background:var(--green)}
+#lesson article p,dialog p{color:#d0dfd7}
+#lesson article h1 mark{padding-inline:5px;border-radius:4px;background:#142822;font-variant-numeric:tabular-nums}
+.sequence>div>button{background:#182b26;color:#c1d3cb;font-variant-numeric:tabular-nums;border-radius:4px}
+.sequence>div>button.past{color:white}
+.sequence>div>button.now{color:#ffe5b1;background:#52452d}
+.sequence small{color:var(--muted)}
+footer button+button{background:#385048}
+#lesson footer button{border-radius:8px}
+@media(max-width:760px),(max-height:550px){
+ #board{box-shadow:0 0 0 2px #412d21,0 0 0 3px #d1a569,0 0 0 5px #66432f}
+ #controls{margin-top:12px}
+}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
